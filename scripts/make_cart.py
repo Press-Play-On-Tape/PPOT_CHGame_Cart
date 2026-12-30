@@ -34,10 +34,10 @@ LEAVE_OUT = {"karateka", "dark-and-under-2"}
 # Website .chgame files to swap for a project's own build (a path beside this project's folder).
 USE_INSTEAD = {"MrBlinkysRevenge_CH.chgame": "TheGhostHunter_CH/build/TheGhostHunter_CH.chgame"}
 
-# Games that aren't on the website yet: (folder, a project's own build beside this project's folder).
-# They go last in their folder. Once the website lists the same .chgame, its copy is used instead.
-NOT_ON_WEBSITE = [("GAME & WATCH", "TurtleBridge_CH/build/TurtleBridge_CH.chgame"),
-                  ("GAME & WATCH", "Lion_CH/build/Lion_CH.chgame")]
+# Games that aren't on the website yet: (folder, a project's own build beside this project's folder,
+# the website .chgame it goes before). Once the website lists the same game, its copy is used instead.
+NOT_ON_WEBSITE = [("ADVENTURE", "BananaDash_CH/build/Bananas_CH.chgame", "ChakanaChallenge_CH.chgame"),
+                  ("PUZZLES", "LavaAndAqua_CH/build/LavaAndAqua_CH.chgame", "LeWord_CH.chgame")]
 
 
 def without_comments(text):
@@ -78,14 +78,16 @@ def main():
 
     site = pathlib.Path(a.site).expanduser()
     listed = site_games(site)
-    for folder, build in NOT_ON_WEBSITE:
+    on_site = {game.id for _, p in listed for game in zipio.load(p).games}
+    for folder, build, before in NOT_ON_WEBSITE:
         path = ROOT.parent / build
-        if path.name in {p.name for _, p in listed}:
+        if on_site & {game.id for game in zipio.load(path).games}:
             print(f"{path.name}: now on the website, using its copy")
             continue
         print(f"{path.name}: not on the website, using {build}")
-        last = max((i for i, (f, _) in enumerate(listed) if f == folder), default=len(listed) - 1)
-        listed.insert(last + 1, (folder, path))
+        spots = [i for i, (f, p) in enumerate(listed) if f == folder and p.name == before]
+        ends = [i + 1 for i, (f, _) in enumerate(listed) if f == folder]        # last, if that game has gone
+        listed.insert((spots or ends[-1:] or [len(listed)])[0], (folder, path))
     games = []
     for folder, path in listed:
         if path.name in USE_INSTEAD:
