@@ -441,9 +441,78 @@ def card_games(name):
     return p
 
 
+def applications(name):
+    """A home computer with its apps, saying hello in Spanish."""
+    p = Picture(teal="089A8C", blue="4224A5")
+    dusk(p, 104, 24)
+    rays(p, 58, 76, 14, 84)
+    desk = Y > 104
+    p.shade(desk, ["plum", "violet"], across(0, 150, 0, 100), 1)
+    p.flat((Y > 103) & (Y < 105), "black")
+    p.shadow(ell(60, 112, 56, 8), "black")
+    # the computer
+    p.obj(poly((97, 46), (107, 51), (107, 99), (97, 105)), ["indigo", "blue"], across(107, 100, 97, 46))
+    p.obj(rrect(14, 42, 98, 105, 5), ["violet", "lav", "ice"], across(104, 116, 16, 36), 0.7, depth=3, side="violet")
+    p.obj(rrect(20, 48, 92, 93, 3), "black", outline="violet")
+    p.shade(rrect(22, 50, 90, 91, 2), ["indigo", "blue"], across(22, 50, 90, 95), 1)
+    for x in range(22, 46, 5):
+        p.flat(rrect(x, 97, x + 2, 102), "violet")
+    p.obj(rrect(74, 97, 84, 101, 1), "black", outline=None)
+    p.flat(rrect(88, 98, 91, 101), "mint")
+    # its apps
+    def tile(k, j, ramp, side):
+        x, y = 26 + k * 16, 54 + j * 18
+        p.obj(rrect(x, y, x + 12, y + 12, 2), ramp, across(x + 14, y + 16, x, y - 2), 0.5, depth=2, side=side)
+        return x, y
+    x, y = tile(0, 0, ["pink", "orange"], "plum")                  # a note
+    p.flat(rrect(x + 4, y + 2, x + 9, y + 4) | rrect(x + 4, y + 2, x + 5, y + 9) | rrect(x + 8, y + 2, x + 9, y + 8)
+           | rrect(x + 2, y + 8, x + 5, y + 10) | rrect(x + 6, y + 7, x + 9, y + 9), "cream")
+    x, y = tile(1, 0, ["teal", "mint"], "teal")                    # a chart
+    for k, h in ((2, 3), (5, 5), (8, 8)):
+        p.flat(rrect(x + k, y + 10 - h, x + k + 2, y + 10), "black")
+    x, y = tile(2, 0, ["orange", "gold"], "orange")                # a clock
+    p.flat(ell(x + 6, y + 6, 4.5), "cream")
+    p.flat(rrect(x + 5, y + 3, x + 6, y + 7) | rrect(x + 5, y + 6, x + 9, y + 7), "black")
+    x, y = tile(0, 1, ["gold", "cream"], "orange")                 # a page
+    for k, w in ((3, 8), (5, 8), (7, 8), (9, 5)):
+        p.flat(rrect(x + 2, y + k, x + 2 + w, y + k + 1), "violet")
+    x, y = tile(1, 1, ["plum", "pink"], "plum")                    # a heart
+    p.flat(ell(x + 4.2, y + 4.8, 2.4) | ell(x + 7.8, y + 4.8, 2.4) | poly((x + 1.8, y + 5.6), (x + 10.2, y + 5.6), (x + 6, y + 10.5)), "cream")
+    # the keyboard
+    p.obj(poly((20, 110), (86, 110), (94, 121), (12, 121)), ["violet", "lav"], across(0, 126, 0, 106), 0.6, depth=3, side="violet")
+    for j, (y, x0, x1, n) in enumerate(((112, 22, 84, 11), (115, 20, 86, 11))):
+        for x in np.linspace(x0, x1 - 4, n):
+            p.flat(rrect(round(x), y, round(x) + 4, y + 2), "black")
+    p.flat(rrect(34, 118, 72, 120), "black")
+    p.flat(rrect(18, 118, 30, 120) | rrect(76, 118, 88, 120), "pink")
+    # what it says
+    bubble = rrect(66, 68, 125, 95, 7)
+    tail = poly((74, 92), (88, 92), (70, 104))
+    p.shadow(shift(bubble | tail, 2, 4), "black")
+    p.obj(bubble | tail, ["gold", "cream", "cream"], across(125, 104, 78, 70), 0.6, depth=2, side="orange")
+    hola = ["#..#..#..###..#.....##...#",
+            "...#..#.#...#.#....#..#..#",
+            "#..#..#.#...#.#....#..#..#",
+            "#..####.#...#.#....####..#",
+            "#..#..#.#...#.#....#..#...",
+            "#..#..#..###..####.#..#..#"]
+    for j, row in enumerate(hola):
+        for i, c in enumerate(row):
+            if c == "#":
+                p.flat(rrect(70 + i * 2, 75 + j * 2, 72 + i * 2, 77 + j * 2), "red")
+    p.spark(8, 56, 2)
+    p.spark(116, 52, 3)
+    p.spark(112, 112, 2)
+    return p
+
+
 SCENES = {"ADVENTURE": adventure, "GAME & WATCH": game_and_watch, "RACING": racing, "TABLE TOP": table_top,
           "CARD GAMES": card_games,
-          "ARCADE": arcade, "SPACE": space, "PUZZLES": puzzles}
+          "ARCADE": arcade, "SPACE": space, "PUZZLES": puzzles,
+          "APPLICATIONS": applications}
+
+# What the cover says, for a name too wide for the screen at the letters' one size.
+SHORT = {"APPLICATIONS": "APPS"}
 
 
 # ---- the logo ----
@@ -480,7 +549,7 @@ def folder_cover(name):
     scene = SCENES.get(name)
     if scene:
         p = scene(name)
-        lettering(p, name, 10)
+        lettering(p, SHORT.get(name, name), 10)
     else:
         p = Picture(**LOGO_COLOURS)
         rays(p, 64, 88, 14, 100)
